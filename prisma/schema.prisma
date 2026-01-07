@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model user {
+  userID    Int      @id @default(autoincrement())
+  firstname  String
+  lastname  String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updateAt  DateTime @updatedAt
+  role      role     @default(user)
+  ticket    ticket[]
+}
+
+model Events {
+  eventID   Int      @id @default(autoincrement())
+  eventName String
+  eventDate DateTime @db.Date
+  venue     String
+  price     Int
+  image     String
+  ticket    ticket[]
+  seat      seat[]
+}
+
+model seat {
+  seatID    Int      @id @default(autoincrement())
+  eventID   Int
+  rowNum    Int
+  seatNum   Int
+  status    Int      @db.TinyInt
+  createdAt DateTime @default(now())
+  updateAt  DateTime @updatedAt
+  ticket    ticket[]
+  event     Events   @relation(fields: [eventID], references: [eventID])
+}
+
+model ticket {
+  ticketID   Int      @id @default(autoincrement())
+  eventID    Int
+  userID     Int
+  seatID     Int
+  bookedDate DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updateAt   DateTime @updatedAt
+  event      Events   @relation(fields: [eventID], references: [eventID])
+  user       user     @relation(fields: [userID], references: [userID])
+  seat       seat     @relation(fields: [seatID], references: [seatID])
+}
+
+enum role {
+  user
+  admin
+}
